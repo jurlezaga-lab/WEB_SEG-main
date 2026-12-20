@@ -1,0 +1,1045 @@
+<!doctype html>
+<html lang="eu">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="description" content="Malwarea eta segurtasun perimetraleko oinarrizko kontzeptuak euskaraz.">
+	<title>Web Segurtasuna | Julen</title>
+	<style>
+		:root {
+			--ink: #e7edf2;
+			--muted: #8b9aaa;
+			--line: #263747;
+			--paper: #1b1028;
+			--card: #111c27;
+			--accent: #58e6ba;
+			--accent-soft: #173d3a;
+			--warning: #ffcb70;
+		}
+
+		* { box-sizing: border-box; }
+
+		html { scroll-behavior: smooth; }
+
+		body {
+			margin: 0;
+			color: var(--ink);
+			background: var(--paper);
+			font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+			line-height: 1.6;
+			background-image: linear-gradient(rgba(88, 230, 186, .025) 1px, transparent 1px), linear-gradient(90deg, rgba(88, 230, 186, .025) 1px, transparent 1px);
+			background-size: 32px 32px;
+		}
+
+		.page {
+			width: min(1120px, calc(100% - 40px));
+			margin: 0 auto;
+		}
+
+		header {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			padding: 28px 0 22px;
+			border-bottom: 1px solid var(--line);
+		}
+
+		.brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--ink);
+    font-size: .8rem;
+    font-weight: 800;
+    letter-spacing: .12em;
+    text-decoration: none;
+    text-transform: uppercase;
+    
+    /* 1. Necesario para posicionar la línea respecto a este elemento */
+    position: relative; 
+}
+
+/* 2. Estilos base de la línea */
+.brand::after {
+    content: '';
+    position: absolute;
+    bottom: -2px; /* Distancia de la línea al texto */
+    left: 0;
+    width: 0; /* Empieza oculta (ancho 0) */
+    height: 2px; /* Grosor de la línea (fina) */
+    background-color: currentColor; /* Usa el mismo color del texto */
+    transition: width 0.3s ease-in-out; /* Velocidad y suavidad de la animación */
+}
+
+/* 3. Efecto al pasar el ratón */
+.brand:hover::after {
+    width: 100%; /* La línea se expande de izquierda a derecha */
+}
+
+		.brand:hover, .brand:focus-visible { color: var(--accent); }
+
+		.brand-mark {
+			display: grid;
+			width: 25px;
+			height: 25px;
+			place-items: center;
+			color: var(--card);
+			background: var(--ink);
+			border-radius: 50%;
+			font-family: Georgia, serif;
+			font-size: .9rem;
+		}
+
+		nav {
+			display: flex;
+			flex-wrap: wrap;
+			justify-content: flex-end;
+			gap: 8px 22px;
+		}
+
+		nav a {
+			color: var(--muted);
+			font-size: .82rem;
+			text-decoration: none;
+		}
+
+		nav a:hover, nav a:focus-visible { color: var(--accent); }
+
+		.hero {
+			display: grid;
+			grid-template-columns: 1.2fr .8fr;
+			gap: 64px;
+			align-items: end;
+			padding: 86px 0 76px;
+		}
+
+		.eyebrow {
+			display: inline-block;
+			margin: 0 0 18px;
+			padding: 7px 12px;
+			color: #0a1020;
+			background: linear-gradient(135deg, #ffd166, #ff8c42);
+			border: 1px solid rgba(255, 255, 255, .2);
+			border-radius: 999px;
+			font-size: .76rem;
+			font-weight: 800;
+			letter-spacing: .14em;
+			text-transform: uppercase;
+			box-shadow: 0 0 22px rgba(255, 146, 76, .28);
+		}
+
+		h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; }
+
+		h1 {
+			max-width: 700px;
+			margin: 0;
+			font-size: clamp(3rem, 7vw, 6.2rem);
+			letter-spacing: -.055em;
+			line-height: .94;
+			transition: color .3s ease, text-shadow .3s ease;
+		}
+
+		.hero h1:hover, .hero h1:focus-visible {
+			color: var(--accent);
+			text-shadow: 0 0 24px rgba(88, 230, 186, .2);
+		}
+
+		.hero-note {
+			max-width: 300px;
+			margin: 0 0 8px;
+			color: var(--muted);
+			font-size:1.2rem;
+		}
+
+		.hero-note strong { color: var(--ink); transition: color .3s ease; }
+		.hero-note:hover, .hero-note:focus-within,
+		.hero-note:hover strong, .hero-note:focus-within strong { color: var(--accent); }
+
+		.section-intro {
+			display: flex;
+			align-items: baseline;
+			justify-content: space-between;
+			padding: 18px 0;
+			border-top: 1px solid var(--ink);
+		}
+
+		.section-intro h2 { margin: 0; font-size: 1.8rem; }
+		.section-intro span { color: var(--muted); font-size: .82rem; }
+
+		.threats {
+			position: relative;
+			display: grid;
+			grid-template-columns: repeat(3, 1fr);
+			gap: 14px;
+			padding-bottom: 82px;
+		}
+
+		.threats::before {
+			position: absolute;
+			top: var(--glow-y, 50%);
+			left: var(--glow-x, 50%);
+			z-index: 0;
+			width: 270px;
+			height: 270px;
+			border-radius: 50%;
+			background: var(--glow-color, transparent);
+			box-shadow: 0 0 90px 60px var(--glow-color, transparent);
+			content: "";
+			opacity: 0;
+			pointer-events: none;
+			transform: translate(-50%, -50%);
+			filter: blur(34px);
+			transition: left .5s ease, top .5s ease, background .5s ease, box-shadow .5s ease, opacity .35s ease;
+		}
+
+		.threats.has-selection::before { opacity: .42; }
+
+		.threat {
+			position: relative;
+			z-index: 1;
+			min-height: 330px;
+			padding: 29px;
+			background: var(--card);
+			border: 1px solid var(--line);
+			border-radius: 6px;
+			cursor: pointer;
+			transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+		}
+
+		.threat:hover, .threat:focus-visible {
+			border-color: var(--ink);
+			box-shadow: 0 8px 18px rgba(24, 32, 29, .08);
+			transform: translateY(-4px);
+		}
+
+		.threat:focus-visible { outline: 3px solid rgba(24, 32, 29, .2); outline-offset: 3px; }
+
+		.topic-section + .topic-section {
+			margin-top: 42px;
+			padding-top: 18px;
+			border-top: 1px solid var(--line);
+		}
+
+		.perimeter-intro {
+			max-width: 820px;
+			margin: 0 0 18px;
+			color: var(--muted);
+		}
+
+		.perimeter-nav {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 8px;
+			margin-bottom: 20px;
+		}
+
+		.perimeter-nav a {
+			padding: 6px 10px;
+			color: var(--ink);
+			border: 1px solid var(--line);
+			border-radius: 999px;
+			font-size: .78rem;
+			text-decoration: none;
+		}
+
+		.perimeter-nav a:hover, .perimeter-nav a:focus-visible {
+			color: var(--accent);
+			border-color: var(--accent);
+		}
+
+		.topic-header {
+			display: flex;
+			align-items: baseline;
+			justify-content: space-between;
+			gap: 18px;
+			margin: 0 0 18px;
+			padding-top: 6px;
+		}
+
+		.topic-header h2 {
+			margin: 0;
+			font-size: 1.7rem;
+		}
+
+		.topic-header span {
+			color: var(--muted);
+			font-size: .82rem;
+		}
+
+		.threat.topic-malware:nth-child(1) { background-color: #f8e2dc; background-image: linear-gradient(135deg, #ffd9d2, #f3b3a6); }
+		.threat.topic-malware:nth-child(2) { background-color: #dce9df; background-image: linear-gradient(135deg, #dff7e3, #bddfc4); }
+		.threat.topic-malware:nth-child(3) { background-color: #e4e0f0; background-image: linear-gradient(135deg, #ece7ff, #d9d3ff); }
+		.threat.topic-malware:nth-child(4) { background-color: #f2e7c9; background-image: linear-gradient(135deg, #fff0c2, #f4cf77); }
+		.threat.topic-malware:nth-child(5) { background-color: #dce8ef; background-image: linear-gradient(135deg, #deefff, #b8d9f7); }
+		.threat.topic-malware:nth-child(6) { background-color: #eee0d5; background-image: linear-gradient(135deg, #ffe7d5, #f7c9a7); }
+		.threat.topic-network:nth-child(1) { background-color: #f4d5d1; background-image: linear-gradient(135deg, #ffd7d1, #f3b6b0); }
+		.threat.topic-network:nth-child(2) { background-color: #dfeee5; background-image: linear-gradient(135deg, #def5e8, #aee0c6); }
+		.threat.topic-network:nth-child(3) { background-color: #e3e8fb; background-image: linear-gradient(135deg, #e9e3ff, #cfdafc); }
+		.threat.topic-perimeter:nth-child(1) { background-color: #f4d5d1; background-image: linear-gradient(135deg, #ffd7d1, #f3b6b0); }
+		.threat.topic-perimeter:nth-child(2) { background-color: #dfeee5; background-image: linear-gradient(135deg, #def5e8, #aee0c6); }
+		.threat.topic-perimeter:nth-child(3) { background-color: #e3e8fb; background-image: linear-gradient(135deg, #e9e3ff, #cfdafc); }
+		.threat.topic-perimeter:nth-child(4) { background-color: #f2e7c9; background-image: linear-gradient(135deg, #fff0c2, #f4cf77); }
+		.threat.ud3a1-card { background-color: #e3e8fb; background-image: linear-gradient(135deg, #e9e3ff, #cfdafc); }
+
+		.number {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 12px;
+			margin-bottom: 34px;
+			color: #17252d;
+			font-size: .76rem;
+			font-weight: 800;
+			letter-spacing: .12em;
+		}
+
+		.card-icon {
+			display: grid;
+			width: 38px;
+			height: 38px;
+			place-items: center;
+			border: 1px solid rgba(19, 32, 43, .2);
+			border-radius: 50%;
+			background: rgba(255, 255, 255, .38);
+			font-size: 1.4rem;
+			letter-spacing: 0;
+		}
+
+		.principle-key {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 8px 16px;
+			margin: 0 0 18px;
+			padding: 12px 14px;
+			color: var(--muted);
+			border: 1px solid var(--line);
+			border-radius: 6px;
+			font-size: .78rem;
+		}
+
+		.principle-key strong { color: var(--ink); }
+
+		.question {
+			display: none;
+		}
+
+		.threat h3, .threat p, .threat .details {
+			opacity: 1;
+			transform: none;
+			visibility: visible;
+		}
+
+		.threat h3 { margin: 0 0 10px; color: #0f1f2c; font-size: 1.55rem; transition: opacity .35s ease .08s, transform .35s ease .08s, visibility .35s; }
+		.threat p { margin: 0; color: #22313d; font-size: .92rem; transition: opacity .35s ease .14s, transform .35s ease .14s, visibility .35s; }
+		.details { margin-top: 18px; color: #22313d; font-size: .82rem; transition: opacity .35s ease .2s, transform .35s ease .2s, visibility .35s; }
+		.details p { margin: 0 0 10px; font-size: .82rem; }
+		.details strong { color: #13202b; }
+		.reflection { margin-top: 14px !important; padding: 12px; background: rgba(255, 255, 255, .35); border-left: 3px solid #16735d; }
+		.principle-impact { margin: 14px 0; }
+		.principle-impact > p { margin-bottom: 8px; }
+		.principle-explanations { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+		.principle-explanations li { padding: 7px 9px; background: rgba(255, 255, 255, .4); border-left: 2px solid rgba(19, 32, 43, .35); font-size: .76rem; }
+		.source { margin-top: 16px !important; padding-top: 12px; border-top: 1px solid rgba(19, 32, 43, .2); }
+		.source a { color: #13202b; font-weight: 700; text-underline-offset: 3px; }
+		.source a:hover, .source a:focus-visible { color: #075b49; }
+		.details ul { margin: 0; padding-left: 18px; }
+		.details li + li { margin-top: 4px; }
+
+		.modal-backdrop {
+			display: grid;
+			position: fixed;
+			inset: 0;
+			z-index: 10;
+			place-items: center;
+			padding: 24px;
+			background: rgba(10, 17, 24, .78);
+			opacity: 0;
+			visibility: hidden;
+			transition: opacity .28s ease, visibility .28s ease;
+		}
+
+		.modal-backdrop.is-visible { opacity: 1; visibility: visible; }
+
+		.modal {
+			position: relative;
+			width: min(720px, 100%);
+			max-height: min(760px, calc(100vh - 48px));
+			overflow: auto;
+			padding: 42px;
+			color: #13202b;
+			background-color: var(--modal-color, #f8e2dc);
+			background-image: var(--modal-image, none);
+			border: 1px solid rgba(19, 32, 43, .25);
+			border-radius: 8px;
+			box-shadow: 0 24px 80px rgba(0, 0, 0, .35);
+			transform: translateY(18px) scale(.97);
+			transition: transform .28s ease;
+		}
+
+		.modal-backdrop.is-visible .modal { transform: translateY(0) scale(1); }
+
+		.modal-number {
+			margin: 0 0 22px;
+			font-size: .76rem;
+			font-weight: 800;
+			letter-spacing: .12em;
+		}
+
+		.modal h2 { margin: 0 42px 12px 0; font-size: clamp(2rem, 5vw, 3.4rem); line-height: 1; }
+		.modal-summary { margin: 0; font-size: 1rem; }
+		.modal-details { margin-top: 28px; padding-top: 22px; border-top: 1px solid rgba(19, 32, 43, .25); font-size: .92rem; }
+		.modal-details p { margin: 0 0 16px; }
+		.modal-details ul { margin: 0; padding-left: 20px; }
+		.modal-details li + li { margin-top: 6px; }
+		.modal-details strong { color: #13202b; }
+		.modal-details .source { margin-top: 20px; }
+
+		.modal-close {
+			position: absolute;
+			top: 18px;
+			right: 18px;
+			width: 36px;
+			height: 36px;
+			color: #13202b;
+			background: transparent;
+			border: 1px solid rgba(19, 32, 43, .35);
+			border-radius: 50%;
+			cursor: pointer;
+			font: inherit;
+			font-size: 1.3rem;
+			line-height: 1;
+		}
+
+		.modal-close:hover, .modal-close:focus-visible { background: rgba(19, 32, 43, .1); }
+		body.modal-open { overflow: hidden; }
+
+		footer {
+			display: flex;
+			justify-content: space-between;
+			padding: 22px 0 34px;
+			border-top: 1px solid var(--line);
+			color: var(--muted);
+			font-size: .78rem;
+		}
+
+		footer p { margin: 0; }
+		footer p:hover, footer p:focus-visible { color: var(--accent); }
+
+		@media (max-width: 760px) {
+			.page { width: min(100% - 28px, 560px); }
+			header { align-items: flex-start; flex-direction: column; gap: 18px; padding-top: 20px; }
+			nav { justify-content: flex-start; gap: 8px 16px; }
+			.hero { grid-template-columns: 1fr; gap: 30px; padding: 64px 0 56px; }
+			h1 { font-size: clamp(3.4rem, 16vw, 5.2rem); }
+			.hero-note { max-width: 420px; }
+			.threats { grid-template-columns: 1fr; padding-bottom: 56px; }
+			.threat { min-height: 290px; }
+			.number { margin-bottom: 26px; }
+			.modal { padding: 32px 24px; }
+			footer { display: block; }
+			footer p + p { margin-top: 6px; }
+		}
+
+		@media (prefers-reduced-motion: reduce) {
+			html { scroll-behavior: auto; }
+			.threat { transition: none; }
+			.threat h3, .threat p, .threat .details, .question { transition: none; }
+			.modal-backdrop, .modal { transition: none; }
+		}
+	</style>
+</head>
+<body>
+	<div class="page">
+		<header>
+			<a class="brand" href="#hasiera" aria-label="Web Segurtasunaren hasiera">
+				Web Segurtasuna
+			</a>
+			<nav aria-label="Atalen menua">
+				<a href="#mehatxuak">Malware motak</a>
+				<a href="#sare-mehatxuak">Sareko mehatxuak</a>
+				<a href="#ud3a1">UD3A1</a>
+				<a href="#ud3a2">UD3A2</a>
+				<a href="#segurtasun-perimetrala">Segurtasun perimetrala</a>
+			</nav>
+		</header>
+
+		<main id="hasiera">
+			<section class="hero" aria-labelledby="orrialde-izenburua">
+				<div>
+					<h1 id="orrialde-izenburua">Malware<br>hiztegia</h1>
+				</div>
+				<p class="hero-note"><strong>Malwarea</strong> gailu edo sistema bati kalte egiteko, datuak lapurtzeko edo baimenik gabe sartzeko sortutako softwarea da.</p>
+			</section>
+
+			<section id="mehatxuak" aria-labelledby="mehatxu-izenburua">
+				<div class="topic-header">
+					<h2 id="mehatxu-izenburua">Malware motak</h2>
+					<span>Malwarearen azpitalde nagusiak</span>
+				</div>
+				<p class="principle-key" aria-label="Segurtasun-helburuen azalpena">
+					<strong>Kaltetutako segurtasun-helburu ohikoenak:</strong>
+					<span>Konfidentzialtasuna: datuak isilpean</span>
+					<span>Osotasuna: datuak zuzen eta aldatu gabe</span>
+					<span>Erabilgarritasuna: sistemak eskuragarri</span>
+					<span>Autentifikazioa: identitatea egiaztatzea</span>
+					<span>Ez-gaitestea: ekintzak frogatu ahal izatea</span>
+				</p>
+
+				<div class="threats">
+					<article class="threat topic-malware" tabindex="0" role="button" aria-expanded="false">
+						<div class="number"><span>01</span></div>
+						<span class="question" aria-hidden="true">?</span>
+						<h3>Phishinga</h3>
+						<p>Mezu edo web faltsuen bidez, erabiltzailea engainatu eta pasahitzak, bankuko datuak edo bestelako informazioa lortzeko iruzurra.</p>
+						<div class="details">
+						<p><strong>Gertakaria:</strong> 2013–2014ean, Google eta Facebook-ek 100 milioi dolarreko iruzur bat jasan zuten funtzionatzen zuten banku-faktura faltsuen phishing kampainaren bidez. Erasotzaileak benetako hornitzaileen itxura ematen zion mezu bati ere itxita zegoen.</p>
+						<strong>Eragiten dituen ezaugarriak:</strong>
+						<ul><li>Posta elektronikoa eta mezularitza</li><li>Saio-hasierak, banku-kontuak eta MFA kodeak</li></ul>
+						<p class="source"><strong>Iturria:</strong> <a href="https://www.justice.gov/usao-sdny/pr/lithuanian-man-pleads-guilty-100-million-fraud-scheme-against-google-and-facebook" target="_blank" rel="noopener noreferrer">AEBetako Justizia Departamentua: Google eta Facebook-en aurkako iruzurra</a></p>
+						</div>
+					</article>
+
+					<article class="threat topic-malware" tabindex="0" role="button" aria-expanded="false">
+						<div class="number"><span>02</span></div>
+						<span class="question" aria-hidden="true">?</span>
+						<h3>Biren erasoa</h3>
+						<p>Birusa beste fitxategi edo programa bati itsasten zaio. Fitxategia irekitzean, hedatu eta sistema edo datuak kaltetu ditzake.</p>
+						<div class="details">
+						<p><strong>Gertakaria:</strong> 2000ko maiatzaren 4an, ILOVEYOU birusa zabaldu zen. E-posta mezu bati erantsitako .vbs fitxategia ireki zenean, 10 milioi ordenagailu inguru kutsatu ziren mundu mailan.</p>
+						<strong>Eragiten dituen ezaugarriak:</strong>
+						<ul><li>Fitxategiak eta e-mailak</li><li>Sistemaren errendimendua, fitxategien osotasuna eta datuak</li></ul>
+						<p class="source"><strong>Iturria:</strong> <a href="https://en.wikipedia.org/wiki/ILOVEYOU" target="_blank" rel="noopener noreferrer">ILOVEYOU birusaren historia</a></p>
+						</div>
+					</article>
+
+					<article class="threat topic-malware" tabindex="0" role="button" aria-expanded="false">
+						<div class="number"><span>03</span></div>
+						<span class="question" aria-hidden="true">?</span>
+						<h3>Troiarra</h3>
+						<p>Programa erabilgarri edo fidagarri baten itxura hartzen du, baina instalatzean ekintza kaltegarriak egiten ditu ezkutuan.</p>
+						<div class="details">
+						<p><strong>Gertakaria:</strong> 2021eko urtarrilean, Emotet troiarraren botneta atxilotu zuen FBIk. Troiarra dokumentuak, posta-zorroak eta sareko zerbitzuak erabiliz, pertsona eta erakunde askoren ordenagailuetan ezkutuan sartu zen.</p>
+							<strong>Eragiten dituen ezaugarriak:</strong>
+							<ul><li>Programen instalazioa eta baimenak</li><li>Fitxategiak, kontuak eta sare-konexioak</li></ul>
+							<p class="source"><strong>Iturria:</strong> <a href="https://en.wikipedia.org/wiki/Emotet" target="_blank" rel="noopener noreferrer">Emotet-en historia eta jarduera</a></p>
+						</div>
+					</article>
+
+					<article class="threat topic-malware" tabindex="0" role="button" aria-expanded="false">
+						<div class="number"><span>04</span></div>
+						<span class="question" aria-hidden="true">?</span>
+						<h3>Backdoorsak</h3>
+						<p>Sistema batean ezkutuko sarbidea sortzen dute. Horri esker, erasotzaile batek kontrola har dezake ohiko segurtasun-neurriak saihestuta.</p>
+						<div class="details">
+						<p><strong>Gertakaria:</strong> 2020ko abenduaren 8an aurkitu zen SolarWinds Orion softwarearen supply-chain ataka. Erasotzaileek backdoor bat txertatu zuten konpainiaren softwarearen eguneratzean, eta 18.000 bezero inguru kutsatu zituzten.</p>
+						<strong>Eragiten dituen ezaugarriak:</strong>
+						<ul><li>Urruneko sarbidea eta administrazio-kontrola</li><li>Sareko zerbitzuak, konfigurazioa eta eguneratzeak</li></ul>
+						<p class="source"><strong>Iturria:</strong> <a href="https://www.cisa.gov/news-events/cybersecurity-advisories/aa20-352a" target="_blank" rel="noopener noreferrer">CISA: SolarWinds-en hornikuntza-kateko erasoa</a></p>
+						</div>
+					</article>
+
+					<article class="threat topic-malware" tabindex="0" role="button" aria-expanded="false">
+						<div class="number"><span>05</span></div>
+						<span class="question" aria-hidden="true">?</span>
+						<h3>Spywarea</h3>
+						<p>Erabiltzailearen jarduera ezkutuan behatzen du: nabigazioa, teklatuaren erabilera edo bestelako datu pribatuak jaso ditzake.</p>
+						<div class="details">
+						<p><strong>Gertakaria:</strong> 2021eko uztailean, Pegasus Project ikerketak 50.000 telefono-zenbaki inguru identifikatu zituen spywarearen balizko jomuga gisa; horrek ez du esan nahi guztiak infektatuta zeudenik.</p>
+						<strong>Eragiten dituen ezaugarriak:</strong>
+						<ul><li>Pribatutasuna eta nabigazio-historia</li><li>Mikrofonoa, kamera, mezuak eta teklatuaren jarduera</li></ul>
+						<p class="source"><strong>Iturria:</strong> <a href="https://www.amnesty.org/en/latest/research/2021/07/forensic-methodology-report-how-to-catch-nso-groups-pegasus/" target="_blank" rel="noopener noreferrer">Amnesty International: Pegasus Project-en analisi forentsea</a></p>
+						</div>
+					</article>
+
+					<article class="threat topic-malware" tabindex="0" role="button" aria-expanded="false">
+						<div class="number"><span>06</span></div>
+						<span class="question" aria-hidden="true">?</span>
+						<h3>Stealerrak</h3>
+						<p>Informazioa lapurtzeko diseinatuta daude, hala nola saio-hasierak, cookie-ak, kriptomoneta-zorroak edo gordetako pasahitzak.</p>
+						<div class="details">
+						<p><strong>Gertakaria:</strong> 2020ko maiatzean, RedLine Stealer malwarea zabaldu zen; pasahitzak, cookie-ak eta kriptomoneta-zorroak lapurtzeko diseinatuta zegoen. Erasotzaileek web-garbitokiak eta nabigatzaileak erabiltzen zituzten informazioa ateratzeko.</p>
+						<strong>Eragiten dituen ezaugarriak:</strong>
+						<ul><li>Nabigatzaileak, gordetako pasahitzak eta cookie-ak</li><li>Kriptomoneta-zorroak, sesio-tokenak eta kontu-datuak</li></ul>
+						<p class="source"><strong>Iturria:</strong> <a href="https://www.malwarebytes.com/infostealer" target="_blank" rel="noopener noreferrer">Malwarebytes: infostealers eta kredentzialen lapurreta</a></p>
+						</div>
+					</article>
+				</div>
+			</section>
+
+			<section id="sare-mehatxuak" class="topic-section" aria-labelledby="sare-mehatxu-izenburua">
+				<div class="topic-header">
+					<h2 id="sare-mehatxu-izenburua">Sareko mehatxuak</h2>
+					<span>Botnetak eta indar gordineko erasoak</span>
+				</div>
+				<div class="threats">
+					<article class="threat topic-network" tabindex="0" role="button" aria-expanded="false">
+						<div class="number"><span>07</span></div>
+						<span class="question" aria-hidden="true">?</span>
+						<h3>Koobface</h3>
+						<p>Facebook eta sare sozialetako erabiltzaileak infektatzeko sortutako malwarea izan zen, eta profilak kontrolatu, spam bidali eta pasahitzak lapurtu ahal zituen.</p>
+						<div class="details">
+						<p><strong>Gertakaria:</strong> 2008tik 2011ra, Koobface botnet-a sare sozialetan zabaldu zen, batez ere Facebooken. Erasotzaileek bidegabeko estekak eta faltsutako profilak erabili zituzten erabiltzaileak engainatzeko eta gailuak kutsatzeko.</p>
+						<strong>Eragiten dituen ezaugarriak:</strong>
+						<ul><li>Sare sozialak eta profilak</li><li>Pasahitzak, spam-a eta gailuen kontrola</li></ul>
+						<p class="source"><strong>Iturria:</strong> <a href="https://en.wikipedia.org/wiki/Koobface" target="_blank" rel="noopener noreferrer">Koobface-ren historia</a></p>
+						</div>
+					</article>
+
+					<article class="threat topic-network" tabindex="0" role="button" aria-expanded="false">
+						<div class="number"><span>08</span></div>
+						<span class="question" aria-hidden="true">?</span>
+						<h3>Botnet</h3>
+						<p>Malwareak infektatutako ordenagailu edo gailuen sarea da, erasotzaileak urrunetik kontrolatu eta erabili ahal duena ekintzak egiteko.</p>
+						<div class="details">
+						<p><strong>Gertakaria:</strong> 2016an Mirai botnet-a agertu zen, Interneteko gailu ahulek (bideerradadoreak, kamarak, etab.) osatutako sareak eta zerbitzuen aurkako DDoS eraso masiboak egin zituen. Botnetek milaka gailu aldi berean elkartu zitzaketen erasoa koordinatzeko.</p>
+						<strong>Eragiten dituen ezaugarriak:</strong>
+						<ul><li>Interneteko gailuak eta ordenagailuak</li><li>DDoS erasoak, spam-a eta datuen lapurketa</li></ul>
+						<p class="source"><strong>Iturria:</strong> <a href="https://blog.cloudflare.com/inside-mirai-the-infamous-iot-botnet-a-retrospective-analysis/" target="_blank" rel="noopener noreferrer">Cloudflare: Mirai botnet-aren azterketa</a></p>
+						</div>
+					</article>
+
+					<article class="threat topic-network" tabindex="0" role="button" aria-expanded="false">
+						<div class="number"><span>09</span></div>
+						<span class="question" aria-hidden="true">?</span>
+						<h3>Indar gordineko erasoa (Ataque de fuerza bruta)</h3>
+						<p>Erabiltzaile edo sistema baten pasahitza probatu eta aukera posible guztiak saiatu egiten dituen eraso mota da, maiz blokeatzeak edo muga fisikoak gainditzeko erabilita.</p>
+						<div class="details">
+						<p><strong>Gertakaria:</strong> 2023an, hainbat online zerbitzu eta aplikazioetan pasahitzak ordena ezberdinetan probatzen zituzten erasoak egon ziren. Jende askok ahulekotasun handia duten pasahitzak erabiltzen dituen kontuak arriskuan jartzen ditu, eta erasotzaileak asko probatzen ditu eskuzko lana saihesteko.</p>
+						<strong>Eragiten dituen ezaugarriak:</strong>
+						<ul><li>Pasahitzak eta identitateak</li><li>Kontuen hartzeak, sarreren lapurketa eta datu-ihesak</li></ul>
+						<p class="source"><strong>Iturria:</strong> <a href="https://en.wikipedia.org/wiki/Brute-force_attack" target="_blank" rel="noopener noreferrer">Indar gordineko erasoaren definizioa</a></p>
+						</div>
+					</article>
+
+				</div>
+			</section>
+
+			<section id="ud3a1" class="topic-section" aria-labelledby="ud3a1-izenburua">
+				<div class="topic-header">
+					<h2 id="ud3a1-izenburua">UD3A1</h2>
+					<span>Eraso informatiko esanguratsua</span>
+				</div>
+				<div class="threats">
+					<article class="threat topic-network ud3a1-card" tabindex="0" role="button" aria-expanded="false">
+						<div class="number"><span>10</span></div>
+						<span class="question" aria-hidden="true">?</span>
+						<h3>SEPEren aurkako ransomware-erasoa</h3>
+						<p>Ransomware bidezko zibererasoa izan zen, eta Espainiako Estatuko Enplegu Zerbitzu Publikoaren sistema informatikoak eten zituen.</p>
+						<div class="details">
+						<p><strong>Gertakaria:</strong> 2021eko martxoan, SEPEk ransomware bidezko zibererasoa jasan zuen. Erasoak erakundearen sistema informatikoak eta online zerbitzu batzuk eten zituen Espainia osoan, eta enplegu-izapideak zein prestazioen kudeaketa atzeratu zituen.</p>
+						<strong>Eragiten dituen ezaugarriak:</strong>
+						<ul><li>Ransomwarea eta sistema informatikoen etetea</li><li>Zerbitzu publikoen erabilgarritasuna eta enplegu-izapideak</li></ul>
+						<p class="source"><strong>Iturria:</strong> <a href="https://www.sepe.es/" target="_blank" rel="noopener noreferrer">SEPE: Estatuko Enplegu Zerbitzu Publikoa</a></p>
+						</div>
+					</article>
+				</div>
+			</section>
+			<section id="ud3a2" class="topic-section" aria-labelledby="ud3a2-izenburua">
+				<div class="topic-header">
+					<h2 id="ud3a2-izenburua">UD3A2</h2>
+					<span>Malware motak, ezaugarriak eta babesa</span>
+				</div>
+				<div class="threats">
+					
+
+					<article class="threat topic-malware ud3a2-card" tabindex="0" role="button" aria-expanded="false">
+						<div class="number"><span>12</span></div>
+						<span class="question" aria-hidden="true">?</span>
+						<h3>Deskarga fantasma</h3>
+						<p>Webgune kutsatu bat bisitatzean, kode maltzurrak nabigatzailearen edo sistemaren ahultasunak ustiatu eta malwarea deskarga dezake.</p>
+						<div class="details">
+							<p><strong>Nola gertatzen da:</strong> Gunean txertatutako scriptak gailua aztertzen du eta ahultasun bat aurkituz gero, beste zerbitzari batetik malwarea deskargatzen saiatzen da.</p>
+							<strong>Ezaugarriak eta babesa:</strong>
+							<ul><li>Erabiltzaileak ez du fitxategi bat nahita deskargatu edo ireki behar.</li><li>Eguneratu sistema, nabigatzailea eta aplikazioak; saihestu jatorri susmagarriko webguneak eta estekak.</li></ul>
+							<p class="source"><strong>Iturria:</strong> <a href="https://en.wikipedia.org/wiki/Drive-by_download" target="_blank" rel="noopener noreferrer">Deskarga maltzur automatikoak</a></p>
+						</div>
+					</article>
+
+					<article class="threat topic-malware ud3a2-card" tabindex="0" role="button" aria-expanded="false">
+						<div class="number"><span>13</span></div>
+						<span class="question" aria-hidden="true">?</span>
+						<h3>Harrak (worms)</h3>
+						<p>Autonomoki hedatzen den malwarea da; sareko ahultasunak edo euskarri kutsatuak baliatuz beste gailu batzuk infektatu ditzake.</p>
+						<div class="details">
+							<p><strong>Eraginak:</strong> Atakak ireki, segurtasun-prozesuak amaitu, fitxategiak deskargatu edo sistema abiaraztean berriro exekutatzeko konfigurazioa alda dezake.</p>
+							<strong>Ezaugarriak eta babesa:</strong>
+							<ul><li>Baliteke sistema moteltzea, huts egitea edo fitxategiak ustekabean agertzea edo desagertzea.</li><li>Instalatu segurtasun-eguneratzeak, mantendu antibirusa eta suebakia eguneratuta, eta kontuz ibili USBekin eta eranskinekin.</li></ul>
+							<p class="source"><strong>Iturria:</strong> <a href="https://csrc.nist.gov/glossary/term/worm" target="_blank" rel="noopener noreferrer">NIST: harra (worm)</a></p>
+						</div>
+					</article>
+
+				
+
+					
+				</div>
+			</section>
+			<section id="segurtasun-perimetrala" class="topic-section" aria-labelledby="perimetro-izenburua">
+				<div class="topic-header">
+					<h2 id="perimetro-izenburua">Segurtasun Perimetrala</h2>
+					<span>Firewall · VPN · DMZ · Proxy</span>
+				</div>
+				<p class="perimeter-intro">Segurtasun perimetralak barne-sarearen eta kanpoko sareen arteko muga kontrolatzen du: komunikazioak baimentzen edo mugatzen ditu, eta sareko informazioa zein zerbitzuak babesten laguntzen du.</p>
+				<nav class="perimeter-nav" aria-label="Segurtasun perimetraleko azpiatalak">
+					<a href="#firewall">Firewall</a>
+					<a href="#vpn">VPN</a>
+					<a href="#dmz">DMZ</a>
+					<a href="#proxy">Proxy</a>
+				</nav>
+				<div class="threats">
+					<article id="firewall" class="threat topic-perimeter" tabindex="0" role="button" aria-expanded="false">
+						<div class="number"><span>16</span></div>
+						<span class="question" aria-hidden="true">?</span>
+						<h3>Firewall (suebakia)</h3>
+						<p>Sareko komunikazioak arau multzo baten arabera baimentzen edo ukatzen dituen hardware- edo software-elementua da.</p>
+						<div class="details">
+							<p>Suebakiak sarrerako eta irteerako trafikoa iragazten du. Paketeak IP edo MAC helbidearen, portuaren eta protokoloaren arabera azter ditzake.</p>
+							<ul>
+								<li>Politika murriztaileak lehenespenez trafikoa ukatzen du eta baimendutako komunikazioak bakarrik onartzen ditu.</li>
+								<li>Politika permisiboak lehenespenez trafikoa baimentzen du eta debekatutako komunikazioak mugatzen ditu.</li>
+								<li>Firewall-ak sare-mugako trafikoa kontrolatzen du; berez ez ditu barne-sareko erabiltzaileen erasoak geldiarazten.</li>
+							</ul>
+						</div>
+					</article>
+					<article id="vpn" class="threat topic-perimeter" tabindex="0" role="button" aria-expanded="false">
+						<div class="number"><span>17</span></div>
+						<span class="question" aria-hidden="true">?</span>
+						<h3>VPN</h3>
+						<p>Sare publiko baten gainean konexio pribatu eta segurua ezartzen du, tunel baten bidez datuak kapsulatuz eta zifratuz.</p>
+						<div class="details">
+							<p>VPN konexioak urruneko erabiltzaileak edo egoitzetako sareak konektatzeko erabiltzen dira.</p>
+							<ul>
+								<li>Urruneko sarbideko VPNak erabiltzaile bat urrunetik konektatzen du.</li>
+								<li>Site-to-site VPNak bi egoitzetako sareak lotzen ditu.</li>
+								<li>Konexioaren ezaugarrien artean daude konfidentzialtasuna, autentifikazioa, osotasuna eta errepikapenaren aurkako babesa.</li>
+							</ul>
+						</div>
+					</article>
+					<article id="dmz" class="threat topic-perimeter" tabindex="0" role="button" aria-expanded="false">
+						<div class="number"><span>18</span></div>
+						<span class="question" aria-hidden="true">?</span>
+						<h3>DMZ</h3>
+						<p>Barne-sarearen eta kanpoko sarearen artean kokatutako sare lokala da, Internetetik eskuragarri egon behar duten zerbitzuentzat.</p>
+						<div class="details">
+							<p>Web-, posta- eta DNS-zerbitzariak DMZn jar daitezke. Firewall-ek DMZra sartzeko eta handik ateratzeko trafikoa mugatzen dute.</p>
+							<ul>
+								<li>Firewall bakarreko arkitekturan, DMZa sare berean bereizten da.</li>
+								<li>Bi firewall-eko arkitekturan, DMZa Internetaren eta barne-sarearen arteko bi suebakiren artean kokatzen da.</li>
+								<li>DMZtik barne-sarerako sarbidea mugatua izaten da.</li>
+							</ul>
+						</div>
+					</article>
+					<article id="proxy" class="threat topic-perimeter" tabindex="0" role="button" aria-expanded="false">
+						<div class="number"><span>19</span></div>
+						<span class="question" aria-hidden="true">?</span>
+						<h3>Proxy</h3>
+						<p>Bezeroaren eta zerbitzariaren arteko bitartekaria da: bezeroaren eskaerak jaso eta helburuko zerbitzarira bideratzen ditu.</p>
+						<div class="details">
+							<p>Proxyak cachea erabil dezake edukiak gordetzeko eta sarbidea kontrolatzeko.</p>
+							<ul>
+								<li>Proxy zuzenak bezeroaren eskaerak kanpoko zerbitzarietara bideratzen ditu.</li>
+								<li>Proxy irekia edonork erabil dezake.</li>
+								<li>Proxy alderantzikatua zerbitzarien aurrean kokatzen da.</li>
+								<li>Proxyak aplikazio-mailan jarduten du; firewall-ak, berriz, sare- edo garraio-mailan.</li>
+							</ul>
+						</div>
+					</article>
+				</div>
+			</section>
+		</main>
+		<div class="modal-backdrop" role="presentation" aria-hidden="true">
+			<section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+				<button class="modal-close" type="button" aria-label="Itxi" title="Itxi">&times;</button>
+				<p class="modal-number"></p>
+				<h2 id="modal-title"></h2>
+				<p class="modal-summary"></p>
+				<div class="modal-details"></div>
+			</section>
+		</div>
+		<script>
+			const modalBackdrop = document.querySelector('.modal-backdrop');
+			const modal = document.querySelector('.modal');
+			const modalClose = document.querySelector('.modal-close');
+			const modalNumber = document.querySelector('.modal-number');
+			const modalTitle = document.querySelector('#modal-title');
+			const modalSummary = document.querySelector('.modal-summary');
+			const modalDetails = document.querySelector('.modal-details');
+			let activeCard = null;
+
+			const cardGuidance = {
+				'01': {
+					icon: '🎣',
+					reflection: 'Egiaztatu igorlearen helbidea eta webgunearen URLa, eta ez eman pasahitzik edo MFA koderik mezu bidez. Datuak eman badituzu, aldatu pasahitza gailu fidagarri batetik, itxi saioak eta jarri harremanetan bankuarekin edo erakundearen IT taldearekin.',
+					principles: [
+						{ name: 'Konfidentzialtasuna', reason: 'Engainuak pasahitzak, MFA kodeak edo bankuko datu pribatuak agerian uztea bilatzen du.' },
+						{ name: 'Autentifikazioa', reason: 'Lapurtutako kredentzialekin, erasotzaileak biktimaren identitatea ordezka dezake.' },
+						{ name: 'Ez-gaitestea', reason: 'Lapurtutako kontutik egindako ekintzak biktimari egotz dakizkioke, nahiz eta erasotzaileak egin.' }
+					]
+				},
+				'02': {
+					icon: '🦠',
+					reflection: 'Mantendu sistema eta antibirusa eguneratuta, ez ireki eranskin susmagarririk eta egin segurtasun-kopiak. Infekzioa susmatuz gero, deskonektatu gailua saretik, eskaneatu segurtasun-tresna batekin eta leheneratu kopia garbi batetik.',
+					principles: [
+						{ name: 'Osotasuna', reason: 'Birusak fitxategiak aldatu, hondatu edo ezaba ditzake.' },
+						{ name: 'Erabilgarritasuna', reason: 'Infekzioak baliabideak agortu edo sistema eta fitxategiak erabiltezin bihur ditzake.' }
+					]
+				},
+				'03': {
+					icon: '🎭',
+					reflection: 'Deskargatu programak iturri ofizialetatik eta aztertu baimenak. Troiar bat aurkituz gero, deskonektatu gailua saretik, aldatu bertan erabilitako pasahitzak beste gailu seguru batetik eta eskaneatu edo leheneratu sistema.',
+					principles: [
+						{ name: 'Konfidentzialtasuna', reason: 'Ezkutuan exekutatutako funtzioek datuak edo kredentzialak kanpora bidal ditzakete.' },
+						{ name: 'Osotasuna', reason: 'Troiarrak fitxategiak edo sistemaren konfigurazioa aldatu ditzake.' },
+						{ name: 'Erabilgarritasuna', reason: 'Karga maltzurrak sistema moteldu, blokeatu edo zerbitzuak eten ditzake.' },
+						{ name: 'Autentifikazioa', reason: 'Lapurtutako kredentzialek erasotzaileari erabiltzaile gisa saioa hasteko aukera ematen diote.' }
+					]
+				},
+				'04': {
+					icon: '🚪',
+					reflection: 'Eguneratu sistema eta softwarea, mugatu urruneko sarbidea eta aztertu kontu eta saio aktiboak. Atzeko ate bat aurkituz gero, isolatu gailua, baliogabetu kredentzialak eta eskatu segurtasun-taldeari sarbidea eta erregistroak ikuskatzeko.',
+					principles: [
+						{ name: 'Konfidentzialtasuna', reason: 'Ezkutuko sarbideak baimenik gabeko irakurketa eta datu-lapurreta ahalbidetzen ditu.' },
+						{ name: 'Osotasuna', reason: 'Sarbide horrekin, erasotzaileak fitxategiak eta konfigurazioa alda ditzake.' },
+						{ name: 'Erabilgarritasuna', reason: 'Erasotzaileak zerbitzuak geldiarazi edo sistema blokeatu dezake.' },
+						{ name: 'Autentifikazioa', reason: 'Atzeko ateak ohiko egiaztapenak saihesten ditu, eta sarbidea ez du erabiltzaile legitimo batek autentifikatzen.' }
+					]
+				},
+				'05': {
+					icon: '👁️',
+					reflection: 'Murriztu aplikazioen baimenak eta instalatu aplikazioak iturri fidagarrietatik. Espioitza susmatuz gero, erabili beste gailu seguru bat pasahitzak aldatzeko eta eskatu laguntza aditu bati gailua aztertu edo leheneratzeko.',
+					principles: [
+						{ name: 'Konfidentzialtasuna', reason: 'Spywareak nabigazioa, mezuak, teklatua edo mikrofono eta kamerako datuak ezkutuan jaso ditzake.' },
+						{ name: 'Autentifikazioa', reason: 'Jasotako pasahitz edo saio-datuekin, erasotzaileak biktimaren kontuetan sar daiteke.' }
+					]
+				},
+				'06': {
+					icon: '🗝️',
+					reflection: 'Ez gorde pasahitz guztiak nabigatzailean; erabili pasahitz-kudeatzaile bat eta MFA. Datuak lapurtu badizkizute, aldatu pasahitzak gailu garbi batetik, baliogabetu saio-tokenak eta jarri harremanetan bankuarekin zorro digitalak arriskuan badaude.',
+					principles: [
+						{ name: 'Konfidentzialtasuna', reason: 'Stealerrak pasahitzak, cookieak, tokenak eta zorroetako datuak kopiatzen ditu.' },
+						{ name: 'Autentifikazioa', reason: 'Lapurtutako pasahitz eta tokenek kontuetan biktima balitz bezala sartzea ahalbidetzen dute.' },
+						{ name: 'Ez-gaitestea', reason: 'Kredentzial lapurtuekin egindako ekintzak kontuaren jabeari egotz dakizkioke.' }
+					]
+				},
+				'07': {
+					icon: '🕸️',
+					reflection: 'Ez egin klik sare sozialetako mezu edo bideo-esteka susmagarrietan, eta egiaztatu aplikazioen baimenak. Kontua kutsatuz gero, aldatu pasahitza gailu seguru batetik, kendu saio ezezagunak eta ohartarazi kontaktuei.',
+					principles: [
+						{ name: 'Konfidentzialtasuna', reason: 'Koobfacek kontuko datuak edo kontaktuen informazioa eskuratu ditzake.' },
+						{ name: 'Osotasuna', reason: 'Infektatutako kontutik mezuak edo esteka maltzurrak bidal daitezke erabiltzailearen izenean.' },
+						{ name: 'Autentifikazioa', reason: 'Kontuaren sarbidea hartuta, erasotzaileak benetako erabiltzailea dela itxura egin dezake.' },
+						{ name: 'Ez-gaitestea', reason: 'Kontutik zabaldutako edukia kontuaren jabeari egotz dakioke, hark bidali ez arren.' }
+					]
+				},
+				'08': {
+					icon: '🤖',
+					reflection: 'Aldatu bideratzailearen lehenetsitako pasahitza, eguneratu firmwarea eta desaktibatu behar ez diren urruneko zerbitzuak. Gailua botnet baten parte dela susmatuz gero, deskonektatu saretik eta berrezarri fabrikako ezarpenetara eguneratu ondoren.',
+					principles: [
+						{ name: 'Erabilgarritasuna', reason: 'Botnetak gailuaren baliabideak erabil ditzake edo DDoS bidez sare eta zerbitzuak gainezka bete.' }
+					]
+				},
+				'09': {
+					icon: '🔐',
+					reflection: 'Erabili pasahitz luze eta bakarrak, aktibatu MFA eta ezarri saio-hasierako saiakeren mugak. Sarrera susmagarria badago, aldatu pasahitza, amaitu saio guztiak eta egiaztatu kontuaren jarduera.',
+					principles: [
+						{ name: 'Autentifikazioa', reason: 'Pasahitza asmatuz gero, erasotzaileak kontua benetako erabiltzaile gisa ireki dezake.' },
+						{ name: 'Konfidentzialtasuna', reason: 'Kontuan sartzeak babestutako mezuak, fitxategiak edo datuak irakurtzeko aukera ematen du.' },
+						{ name: 'Ez-gaitestea', reason: 'Kontu arriskutsutik egindako ekintzak jabeari egotz dakizkioke.' }
+					]
+				},
+				'10': {
+					icon: '🔒',
+					reflection: 'Egin segurtasun-kopiak sarera konektatu gabe, eguneratu sistema eta ez erabili babeskopiarik ez duen gailu partekaturik. Zifratzea susmatuz gero, isolatu gailua; ez konektatu kopiak eta jakinarazi IT edo segurtasun-taldeari.',
+					principles: [
+						{ name: 'Erabilgarritasuna', reason: 'SEPEren aurkako ransomware-erasoak sistema informatikoak eten zituen, erabiltzaileek zerbitzu batzuk erabiltzea eragotziz.' },
+						{ name: 'Osotasuna', reason: 'Fitxategien edukia zifratu eta aldatzen du, eta horrek jatorrizko egoera fidagarria galtzea dakar.' }
+					]
+				},
+				'11': {
+					icon: '🐴',
+					reflection: 'Deskargatu softwarea iturri ofizialetatik, begiratu fitxategiaren jatorria eta ez eman administratzaile-baimenik beharrezkoa ez denean. Troiarra aurkituz gero, isolatu gailua eta aldatu bertan erabilitako kredentzialak gailu garbi batetik.',
+					principles: [
+						{ name: 'Konfidentzialtasuna', reason: 'Troiarrak fitxategiak edo pasahitzak lapurtu eta erasotzaileari bidal diezazkioke.' },
+						{ name: 'Osotasuna', reason: 'Ezkutuko aginduek fitxategiak edo sistemaren ezarpenak aldatu ditzakete.' },
+						{ name: 'Erabilgarritasuna', reason: 'Troiarraren jarduerak sistema moteldu, blokeatu edo baliabideak agortu ditzake.' },
+						{ name: 'Autentifikazioa', reason: 'Lapurtutako kredentzialek erabiltzailearen kontuetan sartzea ahalbidetzen dute.' }
+					]
+				},
+				'12': {
+					icon: '🌐',
+					reflection: 'Mantendu nabigatzailea eta sistema eguneratuta, eta erabili iragarki- eta deskarga-babesak. Gune bat bisitatu ondoren susmoa baduzu, deskonektatu saretik, eskaneatu gailua eta aldatu bertan erabilitako pasahitzak gailu seguru batetik.',
+					principles: [
+						{ name: 'Konfidentzialtasuna', reason: 'Deskargatutako malwareak nabigazioko edo gailuko datu pribatuak kanpora bidal ditzake.' },
+						{ name: 'Osotasuna', reason: 'Ahultasuna ustiatuta, malwareak fitxategiak edo sistemaren konfigurazioa alda ditzake.' },
+						{ name: 'Erabilgarritasuna', reason: 'Malwareak baliabideak kontsumitu edo sistema eta aplikazioak blokeatu ditzake.' },
+						{ name: 'Autentifikazioa', reason: 'Malwareak pasahitzak edo saio-tokenak lapurtuz gero, erasotzaileak erabiltzailea ordezka dezake.' }
+					]
+				},
+				'13': {
+					icon: '🪱',
+					reflection: 'Instalatu segurtasun-eguneratzeak garaiz eta desaktibatu behar ez diren partekatzeak. Harra sarean hedatzen ari bada, isolatu kutsatutako gailuak, jakinarazi administratzaileari eta berriro konektatu garbi daudela egiaztatu ondoren.',
+					principles: [
+						{ name: 'Osotasuna', reason: 'Harrek fitxategiak eta sistemaren konfigurazioa alda edo hondatu ditzakete.' },
+						{ name: 'Erabilgarritasuna', reason: 'Azkar hedatzeak sareko baliabideak agortu eta gailuak edo zerbitzuak moteldu edo geldiaraz ditzake.' }
+					]
+				},
+				'14': {
+					icon: '🖥️',
+					reflection: 'Aldatu gailuen lehenetsitako pasahitzak, eguneratu firmwarea eta isolatu Internetetik erabiltzen ez diren gailuak. Botnet batean egon daitezkeela susmatuz gero, isolatu, eguneratu edo berrezarri, eta egiaztatu sareko ezohiko trafikoa.',
+					principles: [
+						{ name: 'Erabilgarritasuna', reason: 'Gailuaren baliabideak DDoS edo beste agindu maltzur batzuetarako erabiltzen dira, eta zerbitzuak eten daitezke.' },
+						{ name: 'Konfidentzialtasuna', reason: 'Botnetaren kontrolatzaileak gailuko datuak eskuratu edo kanpora atera ditzake.' },
+						{ name: 'Osotasuna', reason: 'Urruneko aginduek fitxategiak, ezarpenak edo gailuaren funtzionamendua alda ditzakete.' }
+					]
+				},
+				'15': {
+					icon: '🚪',
+					reflection: 'Eguneratu sistema, erabili pasahitz sendoak eta mugatu urruneko administrazioa sare fidagarrietara. Sarbide ezkutu bat susmatuz gero, isolatu gailua, baliogabetu kontu eta gakoak, eta eskatu aditu bati sistema eta erregistroak aztertzeko.',
+					principles: [
+						{ name: 'Konfidentzialtasuna', reason: 'Ezkutuko sarbideak erasotzaileari datu pribatuak irakurtzeko edo lapurtzeko aukera ematen dio.' },
+						{ name: 'Osotasuna', reason: 'Sarbidearekin, erasotzaileak fitxategiak, kontuak edo sistemaren ezarpenak alda ditzake.' },
+						{ name: 'Erabilgarritasuna', reason: 'Erasotzaileak zerbitzuak geldiarazi edo gailua blokeatu dezake.' },
+						{ name: 'Autentifikazioa', reason: 'Atzeko ateak autentifikazio arrunta saihesten du, eta erabiltzaile legitimoa identifikatu gabe uzten du sarbidea.' }
+					]
+				},
+				'16': {
+					icon: '🧱',
+					reflection: 'Erabili politika murriztailea: lehenespenez trafikoa ukatu eta beharrezko komunikazioak bakarrik baimendu.',
+					principles: [
+						{ name: 'Konfidentzialtasuna', reason: 'Trafikoa arauen arabera mugatzeak baimenik gabeko sarbideak saihesten laguntzen du.' }
+					]
+				},
+				'17': {
+					icon: '🔐',
+					reflection: 'Erabili VPN tunela urruneko erabiltzailea edo egoitza-sareak modu seguruan konektatzeko.',
+					principles: [
+						{ name: 'Konfidentzialtasuna', reason: 'VPNak datuak zifratzen ditu.' },
+						{ name: 'Autentifikazioa', reason: 'VPN konexioak erabiltzaile edo gailuen autentifikazioa erabil dezake.' },
+						{ name: 'Osotasuna', reason: 'VPNaren segurtasun-ezaugarrien artean datuen osotasuna dago.' }
+					]
+				},
+				'18': {
+					icon: '🛡️',
+					reflection: 'Kokatu Internetetik eskuragarri dauden zerbitzuak DMZn, eta mugatu DMZtik barne-sarerako sarbidea.',
+					principles: [
+						{ name: 'Konfidentzialtasuna', reason: 'DMZ eta barne-sarearen arteko sarbidea mugatzeak barne-sarea babesten laguntzen du.' },
+						{ name: 'Erabilgarritasuna', reason: 'DMZan kokatutako zerbitzu publikoak Internetetik eskuragarri egon daitezke.' }
+					]
+				},
+				'19': {
+					icon: '🔄',
+					reflection: 'Erabili proxy bat eskaerak bideratzeko, cachea kudeatzeko edo sarbidea kontrolatzeko.',
+					principles: [
+						{ name: 'Konfidentzialtasuna', reason: 'Sarbide-kontrolak eduki edo zerbitzuetara nor sar daitekeen mugatzen laguntzen du.' }
+					]
+				}
+			};
+
+			document.querySelectorAll('.threat').forEach((card) => {
+				const cardNumber = card.querySelector('.number span').textContent.trim();
+				const guidance = cardGuidance[cardNumber];
+				if (guidance) {
+					const icon = document.createElement('span');
+					icon.className = 'card-icon';
+					icon.setAttribute('aria-hidden', 'true');
+					icon.textContent = guidance.icon;
+					card.querySelector('.number').append(icon);
+
+					const reflection = document.createElement('p');
+					reflection.className = 'reflection';
+					const reflectionLabel = document.createElement('strong');
+					reflectionLabel.textContent = 'Hausnarketa — zer egin? ';
+					reflection.append(reflectionLabel, document.createTextNode(guidance.reflection));
+
+					const impact = document.createElement('div');
+					impact.className = 'principle-impact';
+					const impactLabel = document.createElement('p');
+					const impactTitle = document.createElement('strong');
+					impactTitle.textContent = 'Kaltetutako helburuak (ohikoenak) eta zergatik:';
+					impactLabel.append(impactTitle);
+					const explanations = document.createElement('ul');
+					explanations.className = 'principle-explanations';
+					guidance.principles.forEach(({ name, reason }) => {
+						const item = document.createElement('li');
+						const principle = document.createElement('strong');
+						principle.textContent = `${name}: `;
+						item.append(principle, document.createTextNode(reason));
+						explanations.append(item);
+					});
+					impact.append(impactLabel, explanations);
+
+					const details = card.querySelector('.details');
+					const source = details.querySelector('.source');
+					details.insertBefore(reflection, source);
+					details.insertBefore(impact, source);
+				}
+
+				const selectCardGlow = () => {
+					const cardBounds = card.getBoundingClientRect();
+					const threats = card.closest('.threats');
+					const threatsBounds = threats.getBoundingClientRect();
+
+					threats.style.setProperty('--glow-color', getComputedStyle(card).backgroundColor);
+					threats.style.setProperty('--glow-x', `${cardBounds.left - threatsBounds.left + cardBounds.width / 2}px`);
+					threats.style.setProperty('--glow-y', `${cardBounds.top - threatsBounds.top + cardBounds.height / 2}px`);
+					threats.classList.add('has-selection');
+				};
+
+				const toggleCard = () => {
+					selectCardGlow();
+					activeCard = card;
+					card.classList.add('is-open');
+					modalNumber.textContent = card.querySelector('.number > span').textContent;
+					modalTitle.textContent = card.querySelector('h3').textContent;
+					modalSummary.textContent = card.querySelector(':scope > p').textContent;
+					modalDetails.innerHTML = card.querySelector('.details').innerHTML;
+					const cardStyle = getComputedStyle(card);
+					modal.style.setProperty('--modal-color', cardStyle.backgroundColor || '#f8e2dc');
+					modal.style.setProperty('--modal-image', cardStyle.backgroundImage || 'none');
+					modalBackdrop.classList.add('is-visible');
+					modalBackdrop.setAttribute('aria-hidden', 'false');
+					document.body.classList.add('modal-open');
+					card.setAttribute('aria-expanded', 'true');
+					modalClose.focus();
+				};
+
+				card.addEventListener('click', (event) => {
+					if (event.target.closest('a')) return;
+					toggleCard();
+				});
+				card.addEventListener('keydown', (event) => {
+					if (event.target.closest('a')) return;
+					if (event.key === 'Enter' || event.key === ' ') {
+						event.preventDefault();
+						toggleCard();
+					}
+				});
+			});
+
+			const closeModal = () => {
+			modalBackdrop.classList.remove('is-visible');
+			modalBackdrop.setAttribute('aria-hidden', 'true');
+			document.body.classList.remove('modal-open');
+			if (activeCard) {
+				activeCard.classList.add('is-open');
+				activeCard.setAttribute('aria-expanded', 'false');
+				activeCard.focus();
+			}
+			activeCard = null;
+		};
+
+			modalClose.addEventListener('click', closeModal);
+			modalBackdrop.addEventListener('click', (event) => {
+				if (event.target === modalBackdrop) closeModal();
+			});
+			document.addEventListener('keydown', (event) => {
+				if (event.key === 'Escape' && modalBackdrop.classList.contains('is-visible')) closeModal();
+			});
+		</script>
+
+		<footer id="oin-oharra">
+			<p>Web Segurtasuna · Malwarea eta Segurtasun Perimetrala</p>
+			<p>Julen Urlezaga S.L</p>
+		</footer>
+	</div>
+</body>
+</html>
